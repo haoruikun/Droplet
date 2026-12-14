@@ -7,7 +7,8 @@ const assert=require('node:assert/strict');
  const p=await b.newPage({viewport:{width:1920,height:1080}}),errors=[];
  p.on('pageerror',e=>{console.log(e.stack);errors.push(e.message)});
  p.on('console',e=>{if(e.type()==='error')console.log(e.text().slice(-500))});
- await p.context().setOffline(true);
+ const online=process.argv[2];
+ if(!online)await p.context().setOffline(true);
  await p.addInitScript(()=>{
   window.clips=[];const start=AudioBufferSourceNode.prototype.start;
   AudioBufferSourceNode.prototype.start=function(...args){
@@ -21,7 +22,27 @@ const assert=require('node:assert/strict');
  });
  const read=()=>p.evaluate(()=>{const {kills,clock,departing,escapeAge,report,points,bestChain,units,wrecks,finished,outro,endTime,fired,deflected,paused,active}=debugView();return {kills,clock,departing,escapeAge,report,points,bestChain,units,wrecks,finished,outro,endTime,fired,deflected,paused,active}});
  const shot=n=>p.screenshot({path:'test-results/'+n+'.jpg',quality:94}),wait=n=>p.waitForTimeout(n);
- await p.goto('file://'+process.cwd()+'/docs/index.html#test');await p.waitForFunction(()=>window.demoReady);await p.click('#direct');
+ const url=online||require('node:url').pathToFileURL(process.cwd()+'/docs/index.html').href;
+ await p.goto(url+'#test');await p.waitForFunction(()=>window.demoReady);
+ await shot('poster');
+ assert.equal(await p.evaluate(()=>debugView().filmTime),451);
+ await p.click('#start');
+ await p.waitForFunction(()=>debugView().filmTime>=451.5);
+ await p.evaluate(()=>{
+   window.lines=[];
+   new MutationObserver(()=>lines.push(document.querySelector('#dialogue').textContent))
+     .observe(document.querySelector('#dialogue'),{childList:true});
+ });
+ await p.waitForFunction(()=>debugView().filmTime>456.5);
+ await shot('inspection');
+ assert(await p.evaluate(()=>!mantisAudio.paused&&mantisAudio.currentTime>5&&Math.abs(mantisAudio.duration-36.25)<.1));
+ await p.waitForFunction(()=>document.querySelector('#dialogue').textContent==='快跑啊！',null,{timeout:34000});
+ await shot('warning');
+ const lines=await p.evaluate(()=>window.lines.filter(Boolean));
+ assert(lines.includes('连振动都没有。')&&lines.includes('快跑。')&&lines.includes('快跑啊！'));
+ console.log('Prologue',lines.length,'lines',lines.at(-1));
+ await p.waitForFunction(()=>debugView().sinceLaunch>.42);
+ await shot('breach');
  await p.waitForFunction(()=>debugView().active);await wait(1400);
  assert.equal((await read()).clock,60);
  const music=()=>p.evaluate(()=>[scoreAudio.currentTime,scoreAudio.paused,scoreAudio.volume,themeEvents.slice()]);
@@ -68,6 +89,7 @@ const assert=require('node:assert/strict');
  assert(!playing[1]);assert.deepEqual(playing[3],[]);
  await p.waitForFunction(()=>debugView().endTime>1.43);await shot('reportReal');
  await p.waitForFunction(()=>debugView().endTime>4.7);await shot('panelReal');
+ assert(await p.evaluate(()=>!bridgeAudio.paused&&bridgeAudio.currentTime>4.5&&Math.abs(bridgeAudio.duration-14)<.1));
  await p.waitForFunction(()=>debugView().endTime>9.48);await shot('captainReal');
  await p.waitForFunction(()=>debugView().endTime>11.08);await shot('flagshipReal');
  await p.waitForFunction(()=>debugView().endTime>14.86);await shot('escapeReal');
@@ -80,7 +102,7 @@ const assert=require('node:assert/strict');
  assert(end[0]>playing[0]+16&&!end[1]&&Math.abs(end[2]-.125)<.001);assert.deepEqual(end[3],[]);
  await p.click('#resume');await wait(340);let next=await read();console.log('replay',next);
  const again=await music();console.log('music on restart',again);
- assert(again[0]>=0&&again[0]<1&&!again[1]&&Math.abs(again[2]-.50)<.001);
+ assert(again[0]>=3.81&&again[0]<4.81&&!again[1]&&Math.abs(again[2]-.50)<.001);
  assert(!next.active&&!next.outro);await p.waitForFunction(()=>debugView().active);next=await read();
  assert(next.wrecks===0&&next.clock===60&&next.units===2000&&!next.outro&&!next.departing);assert(!errors.length)
  }finally{await b.close()}

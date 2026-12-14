@@ -20,7 +20,7 @@ const outro=(()=>{
    for(let x=0;x<2048;x+=32)rect(x,0,1,864,'#113140');
    for(let y=0;y<864;y+=32)rect(0,y,2048,1,'#113140');
    rect(0,0,2048,9,blue);rect(0,855,2048,9,blue);
-   rect(68,53,12,58,blue);label('星环防卫舰队   /   战损报告',105,101,51);
+   rect(68,53,12,58,blue);label('人类联合舰队   /   战损报告',105,101,51);
    label('FLEET   STATUS     //     00:00',1968,94,29,slate,'right','monospace');
    rect(68,144,1912,2,slate);rect(1023,190,2,235,slate);
    label('受 损 舰 船',547,226,41,red,'center');
@@ -120,7 +120,7 @@ const outro=(()=>{
   // A rigid voxel uniform, an articulated shoulder, elbow and saluting hand.
   const captain=group(deck),suit=group(captain),head=group(captain,0,.275,0);
   const cloth=matte(0x303e51),coat=matte(0x536171),skin=matte(0xdf9763),skin2=matte(0xbb7351),
-    hair=[matte(0x24253c),matte(0x313955),matte(0x48546e)],beard=matte(0x424d5a),ink=matte(0x151a24);
+    hair=[matte(0x475162),matte(0x697382),matte(0x879197)],beard=matte(0x989591),ink=matte(0x151a24);
   for(const s of [-1,1]){
    m(suit,cloth,s*.219,-1.47,0,.401,.99,.42);
    m(suit,ink,s*.219,-1.833,.041,.423,.32,.542)

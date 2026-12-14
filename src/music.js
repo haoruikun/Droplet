@@ -1,7 +1,8 @@
 // A single preloaded music element spans the bay, flight and combat.
 const theme=$('scoreAudio');
 // Keep the lead-in before the first downbeat at the bay exit.
-const launchCue=0;
+const nightVoyagerCue=3.81;
+let launchCue=nightVoyagerCue;
 function cueTheme(){
  if(Math.abs(theme.currentTime-launchCue)>.005)theme.currentTime=launchCue;
 }
@@ -40,7 +41,7 @@ function resetMusicLevel(){
 }
 function applyMix(){
  applyMusic();
- $('cabinAudio').volume=.92*(levels.story/100);
+ $('mantisAudio').volume=.92*(levels.story/100);
  $('bridgeAudio').volume=.61*(levels.story/100);
  if(master)master.gain.value=muted?0:.30*(levels.effects/100);
  for(const key of Object.keys(levels)){
@@ -56,7 +57,7 @@ function saveMix(){
 }
 function mute(){
  muted=!muted;
- theme.muted=$('cabinAudio').muted=$('bridgeAudio').muted=muted;
+ theme.muted=$('mantisAudio').muted=$('bridgeAudio').muted=muted;
  $('waves').setAttribute('d',muted?'M16 9L22 15M22 9L16 15':'M15.5 8q4 4 0 8M18.5 5q7 7 0 14');
  $('sound').setAttribute('aria-label',muted?'打开声音':'关闭声音');
  $('mAudio').textContent=muted?'开启声音':'关闭声音';
@@ -106,10 +107,12 @@ function selectMusic(file,warning=''){
   selectMusic(null,'无法播放，已恢复默认配乐');
   if(resumed)playTheme(true)
  }:null;
+ launchCue=!file||/夜航星|yehangxing|night[ _-]?voyager/i.test(file.name)?nightVoyagerCue:0;
  theme.src=objectURL||defaultSong;
+ cueTheme();
  if(previous)URL.revokeObjectURL(previous);
- $('songName').textContent=warning||(file?file.name:'轨道回声 · 原创配乐');
- $('credit').textContent='♫　'+(file?file.name:'轨道回声　·　ORBITAL ECHO');
+ $('songName').textContent=warning||(file?file.name:'夜航星 · 不才');
+ $('credit').textContent='♫　'+(file?file.name:'夜航星　·　不才 / 三体宇宙');
  $('restoreSong').hidden=!file;
  if(resumed)playTheme()
 }

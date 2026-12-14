@@ -20,11 +20,11 @@ CHANNEL=chrome node tests/smoke.cjs
 CHANNEL=chrome node tests/round.cjs
 ```
 
-The smoke test plays offline, checks the prologue, music import, controls and mode switch. Pass the full Pages URL to test the deployment instead. The round test plays a complete timed game and checks scoring, the result fade and restarting. It saves screenshots under test-results.
+The smoke test plays offline, checks the prologue, music import, controls and mode switch. Pass the full Pages URL to test the deployment instead. The round test starts from the first inspection frame, waits for the final warning, plays a complete timed game and verifies the battle report, ending, music fade and restart. It saves screenshots under test-results.
 
 ## Audio
 
-The binary assets are included for repeatable builds. To regenerate them, install NumPy. The music generator also uses macOS afconvert. Run `python3 scripts/render-impacts.py` and `python3 scripts/render-score.py` on macOS. The PCM bank contains five interleaved 32 kHz stereo clips, each 71,680 frames long, with signed little-endian 16-bit samples.
+The binary assets are included for repeatable builds. The two cinematic clips are bundled separately as `mantis.m4a` and `bridge.m4a`. The default theme is `yehangxing.mp3`. To regenerate the alternate score and impact sounds, install NumPy. The music generator also uses macOS afconvert. Run `python3 scripts/render-impacts.py` and `python3 scripts/render-score.py` on macOS. The PCM bank contains five interleaved 32 kHz stereo clips, each 71,680 frames long, with signed little-endian 16-bit samples.
 
 ## Deployment
 

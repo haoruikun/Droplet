@@ -30,7 +30,7 @@ const bayLights=[];
 for(const [x,y,z,c,i] of [[0,2.6,1,0xd2efff,15],[-2,-1.2,-2,0x64beff,8],[2,.1,-4.6,0xff944b,7],[0,0,-10,0xdff8ff,35]]){
  let l=add(scene,new T.PointLight(c,i,10,2),x,y,z);bayLights.push([l,i])}
 const faceMap=tex(1024,512,c=>{
- c.fillStyle='#172433';c.fillRect(0,0,1024,512);c.fillStyle='#b5c9d3';c.font='bold 140px sans-serif';c.fillText('晨 星 号',60,204);c.font='500 66px monospace';c.fillText('D A W N   /   0 7',65,315);
+ c.fillStyle='#172433';c.fillRect(0,0,1024,512);c.fillStyle='#b5c9d3';c.font='bold 140px sans-serif';c.fillText('螳 螂 号',60,204);c.font='500 66px monospace';c.fillText('M A N T I S   /   0 7',65,315);
  c.fillStyle='#ec9d51';for(let i=0;i<26;i++)c.fillRect(66+i*34,403,i%5?3:6,i%5?19:39);c.fillRect(65,54,883,6)
 });
 const panel=basic(0xffffff,{map:faceMap}),flat=new T.PlaneGeometry();

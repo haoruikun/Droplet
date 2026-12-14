@@ -1,4 +1,4 @@
-// Exterior of Dawn. The impact plane faces -Z and the fleet is ahead of it.
+// Exterior of Mantis. The impact plane faces -Z and the fleet is ahead of it.
 const breach=(()=>{
  const rig=group(scene,0,0,-15),shells=group(rig),left=group(shells),right=group(shells),hatch=group(shells);
  rig.visible=false;hall.visible=false;
@@ -10,8 +10,8 @@ const breach=(()=>{
  const sign=basic(0xffffff,{map:tex(1024,256,c=>{
   c.fillStyle='#172536';c.fillRect(0,0,1024,256);
   c.fillStyle='#ef8741';c.fillRect(0,0,16,256);c.fillRect(740,24,249,9);
-  c.fillStyle='#dee9f5';c.font='bold 139px sans-serif';c.fillText('晨 星 号',61,155);
-  c.font='bold 45px monospace';c.fillText('D A W N     /    0 7',66,219);
+  c.fillStyle='#dee9f5';c.font='bold 139px sans-serif';c.fillText('螳 螂 号',61,155);
+  c.font='bold 45px monospace';c.fillText('M A N T I S     /    0 7',66,219);
   for(let i=0;i<26;i++)c.fillRect(747+i*9,99,i%3?3:6,109);
  })});
  for(const s of [-1,1]){

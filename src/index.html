@@ -83,7 +83,7 @@ body.menu #hud,body.menu #sight{display:none}body.menu #modal{display:grid;place
 <div id="clock"><div id="timeleft">01:00</div><div id="status"></div><div id="comboMeter" style="width:98px;height:2px;margin:7px auto 0;background:#bedaff44;visibility:hidden"><div id="comboFill" style="height:100%;background:var(--blue)"></div></div></div>
 <div id="scorebox"><div class="cap">得分</div><div id="points">0</div></div>
 <button id="pauseButton">Ⅱ　暂停</button>
-<div id="retreatBanner" role="alert" hidden><i aria-hidden="true"></i>防卫舰队开始逃离<i aria-hidden="true"></i></div>
+<div id="retreatBanner" role="alert" hidden><i aria-hidden="true"></i>人类舰队开始逃离<i aria-hidden="true"></i></div>
 <div id="recap"></div><div id="tip"></div>
 <div id="boostReadout" role="status" hidden><i></i><strong>10×</strong> 加速中<i></i></div>
 <div id="helpbar"><span><kbd>左键</kbd>按住连穿</span><span><kbd>右键</kbd>慢瞄 / 拖动</span><span><kbd>WASD</kbd>飞行</span><span id="boostKey"><kbd>空格</kbd>按住 10× 加速</span><span><kbd>C</kbd>转回舰队</span><span><kbd>Esc</kbd>菜单</span></div>
@@ -129,7 +129,7 @@ body:not(.run) header,body:not(.run) #tools{top:3.5vh;transform:translateY(-50%)
 @media(max-width:670px){#direct{font-size:12px;bottom:2vh;right:2vw}#location{font-size:14px}#location small{font-size:9px}}
 </style>
 <button id="direct">直接出舱　›</button>
-<div id="movie"><div id="location"><small>DAWN　/　07</small>晨星号 · 磁约束舱</div><div id="dialogue" aria-live="off"></div>
+<div id="movie"><div id="location"><small>MANTIS　/　07</small>螳螂号 · 检测舱</div><div id="dialogue" aria-live="off"></div>
 <div id="movieControls"><button id="filmHold">暂停</button><button id="skipFilm">跳过片头　››</button></div></div>
 
 <style>
@@ -192,14 +192,14 @@ body:not(.menu) #mixPanel::backdrop{background:#02091924}
 <div class="mixRow"><label for="mix-results">结算保留</label><input type="range" min="0" max="100" step="1" id="mix-results" aria-describedby="resultHint"><output for="mix-results" id="value-results"></output></div>
 <p id="resultHint"></p>
 <div class="mixRow"><label for="mix-effects">游戏音效</label><input type="range" min="0" max="100" step="1" id="mix-effects"><output for="mix-effects" id="value-effects"></output></div>
-<div class="mixRow"><label for="mix-story">过场音效</label><input type="range" min="0" max="100" step="1" id="mix-story"><output for="mix-story" id="value-story"></output></div>
+<div class="mixRow"><label for="mix-story">剧情原声</label><input type="range" min="0" max="100" step="1" id="mix-story"><output for="mix-story" id="value-story"></output></div>
 <div class="song">
-<div id="songName" aria-live="polite">轨道回声 · 原创配乐</div>
+<div id="songName" aria-live="polite">夜航星 · 不才</div>
 <input id="musicFile" type="file" accept="audio/*" hidden>
 <button id="chooseSong">选择本地音乐</button><button id="restoreSong" hidden>用回默认</button>
 <p>音乐只在当前页面播放，刷新后恢复默认。</p>
 </div>
 <div class="mixFoot"><button id="mixMute" aria-pressed="false">全部静音</button><button id="mixReset">恢复默认</button></div>
 </section></dialog>
-<div id="credit">♫　轨道回声　·　ORBITAL ECHO</div>
+<div id="credit">♫　夜航星　·　不才 / 三体宇宙</div>
 <button id="musicNotice" hidden>点击恢复配乐</button>

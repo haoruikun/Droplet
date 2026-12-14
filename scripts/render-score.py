@@ -1,4 +1,4 @@
-"""Render the original score and cabin ambience. Requires NumPy and macOS afconvert."""
+"""Render the original score. Requires NumPy and macOS afconvert."""
 from pathlib import Path
 import numpy as np
 import tempfile, subprocess, wave
@@ -68,26 +68,3 @@ for bar in range(48):
         for j,i in enumerate([3,2,0]):
             note(a+[0,.73,1.03][j],ch[i]+12,2.45,.061*energy,.34,.028,3.7)
 export('orbit',1.04)
-
-begin(11)
-for k in [29,36,48,54,65]: note(0,k,11,.083,.4*np.sin(k),.37,1.03)
-hiss(0,11,.048,137,-.1,.42)
-for i,a in enumerate([.35,2.4,4.5,6,7,7.75,8.35,8.8,9.2,9.56,9.83]):
-    note(a,81 if i<3 else 76,.39,.068,(-1)**i*.44,.004,7)
-    note(a+.105,88,.31,.026)
-    pulse(a,.11)
-hiss(8.8,2.2,.22,13,.2,1.)
-export('containment',1.2)
-
-begin(16.24)
-for k in [25,32,39,44,48]: note(0,k,12,.09,.3,.3,1.35)
-for i in range(9):
-    note(.18+i*1.12,67,.88,.057,-.33,.12,2,.48)
-    note(.46+i*1.12,62,.77,.067,.36,.095,2)
-    hiss(i*1.12,.31,.029,6)
-hiss(9,3.5,.22,39,.07,.67)
-pulse(10.34,.46)
-hiss(10.45,4,.185,83)
-note(11,26,5,.21)
-hiss(13.37,2.5,.088,10,.44,.5)
-export('evacuation',1.25)
