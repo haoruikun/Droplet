@@ -1,0 +1,205 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23050f21'/%3E%3Cpath fill='%2388dbff' d='M27 4Q23 19 17 25A8 8 0 0 1 6 14Q11 9 27 4Z'/%3E%3Cpath fill='white' d='M23 7Q8 12 7 18Q10 14 23 7Z'/%3E%3C/svg%3E"><title>Droplet — Doomsday Battle | 水滴 · 末日之战</title>
+<style>
+*{box-sizing:border-box}body{background:#02050a;margin:0;color:#eff9ff;overflow:hidden;font:14px -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;user-select:none}canvas{display:block}#film{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 49%,transparent 46%,#00030a44 84%,#00030aab),linear-gradient(#02070f55,transparent 18% 73%,#01050e88)}
+header,#tools,#start,#again{position:fixed;display:flex;align-items:center;text-shadow:0 1px 7px #0009}header{left:4vw;top:5vh;gap:17px;pointer-events:none;transition:opacity .5s}header b{font-size:21px;letter-spacing:.27em;font-weight:550}header span{border-left:1px solid #bfdbf570;letter-spacing:.38em;padding-left:20px;font-size:12px;color:#ccdeec}
+button{appearance:none;cursor:pointer;background:none;border:0;color:inherit;font:inherit;padding:0}#tools{top:calc(5vh - 4px);right:3.6vw;gap:10px}#tools button{opacity:.77;width:36px;height:36px;display:grid;place-items:center}#tools button:hover{opacity:1;background:#b4cfea1a;border-radius:50%}svg{stroke:currentColor;fill:none;stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round}
+#start{bottom:10vh;left:50%;transform:translateX(-50%);gap:14px;letter-spacing:.2em;white-space:nowrap;font-size:15px;padding:16px 28px;border:1px solid #c7e6ff57;border-radius:4px;background:linear-gradient(115deg,#122230aa,#11253255);backdrop-filter:blur(12px);box-shadow:0 0 22px #07162c77,inset 0 0 15px #b1e8ff0f;transition:background .3s}#start:hover{background:#29465ccc}#start svg{color:#bbdef8}#again{display:none;right:4vw;bottom:5vh;gap:10px;color:#deebf6;font-size:13px;letter-spacing:.16em;padding:10px}kbd{border:1px solid #c6e1f782;border-radius:4px;padding:3px 7px;font:12px -apple-system,sans-serif}#flare{position:fixed;inset:0;background:#e3f4ff;pointer-events:none;opacity:0}
+body.run header,body.run #start{display:none}body.done #again{display:flex}body.run:not(.done) #tools{visibility:hidden}body.run:not(.done){cursor:none}#error{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center;line-height:2}
+</style>
+<div id="film"></div><header><b>水滴</b><span>末日之战</span></header>
+<div id="tools"><button id="audioOptions" aria-label="音量设置" title="音量设置" aria-haspopup="dialog" aria-controls="mixPanel"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h3m5 0h10M3 12h10m5 0h3M3 18h5m5 0h8"/><circle cx="8.5" cy="6" r="2.3"/><circle cx="15.5" cy="12" r="2.3"/><circle cx="10.5" cy="18" r="2.3"/></svg><span>音量</span></button>
+<button id="sound" aria-label="关闭声音" title="声音 · M"><svg width="21" height="21" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3Z"/><path id="waves" d="M15.5 8q4 4 0 8M18.5 5q7 7 0 14"/></svg></button>
+<button id="full" aria-label="全屏" title="全屏 · F"><svg width="19" height="19" viewBox="0 0 24 24"><path d="M3 9V3H9M15 3H21V9M3 15V21H9M15 21H21V15"/></svg></button></div>
+<button id="start"><svg width="18" height="25" viewBox="0 0 18 25"><rect x="1" y="1" width="16" height="23" rx="8"/><path d="M1 11H17M9 1V11"/><path fill="currentColor" stroke="none" d="M3 9A6 6 0 0 1 8 3V10H3Z"/></svg>左键开始序章</button>
+<div id="flare"></div><div id="error"></div>
+<script>window.onerror=(msg)=>{document.getElementById('error').textContent='请尝试用最新版 Chrome 或 Safari 打开并启用硬件加速。 '+msg}</script>
+<style>
+:root{--blue:#95edff;--gold:#ffcd80}#hud,#sight,#modal{display:none;position:fixed;inset:0}
+body{font-variant-numeric:tabular-nums;touch-action:none}
+body.battle #sight,body.battle #hud{display:block;pointer-events:none}
+body.battle #hud{background:linear-gradient(#020811a8,transparent 17%,transparent 80%,#020811bd);text-shadow:0 1px 5px #030817,0 1px 2px #000a}
+body.battle:not(.menu) canvas{cursor:none}body.battle #tools{display:none}body.menu{cursor:auto!important}
+body.menu #hud,body.menu #sight{display:none}body.menu #modal{display:grid;place-items:center;overflow:auto;background:#0109189c;backdrop-filter:blur(12px);padding:24px}
+#retreatBanner{
+ position:absolute;left:50%;top:max(25%,136px);width:min(94vw,22em);
+ transform:translateX(-50%);pointer-events:none;text-align:center;
+ color:#ffda8e;white-space:nowrap;font-weight:650;
+ font-size:clamp(21px,min(3.15vw,5vh),50px);
+ letter-spacing:.12em;line-height:1.25;padding:.36em 0;
+ background:linear-gradient(90deg,transparent,#19120ccd 22%,#1c1209eb 50%,#19120ccd 78%,transparent);
+ text-shadow:0 2px 4px #100600,0 0 .55em #ff9f3666
+}
+#retreatBanner::before,#retreatBanner::after{
+ content:"";position:absolute;left:6%;width:88%;height:1px;top:0;
+ background:linear-gradient(90deg,transparent,#f39832 22%,#ffe1a4 50%,#f39832 78%,transparent)
+}
+#retreatBanner::after{top:auto;bottom:0}
+#retreatBanner i{position:relative;display:inline-block;width:.43em;height:.43em;
+ border-right:.09em solid #ffb643;border-top:.09em solid #ffb643;
+ transform:rotate(45deg);vertical-align:.1em;margin-right:1em}
+#retreatBanner i::before,#retreatBanner i::after{content:"";position:absolute;inset:0;border:inherit;transform:translate(-70%,70%);opacity:.66}
+#retreatBanner i::after{transform:translate(-145%,145%);opacity:.36}
+#retreatBanner i:last-child{transform:rotate(225deg);margin:0 0 0 .88em}
+@media(max-height:600px){#retreatBanner{top:max(25%,118px);font-size:clamp(16px,4.3vh,24px)}}
+@media(max-height:420px){#retreatBanner{top:95px;font-size:16px}#retreatBanner:not([hidden])~#recap{top:39%}}
+#objective,#scorebox,#clock,#helpbar,#power,#recap,#tip{position:absolute}
+#objective{left:3.7vw;top:4vh}#scorebox{right:3.7vw;top:4vh;text-align:right}#clock{top:4.6vh;left:50%;transform:translateX(-50%);text-align:center}
+.cap{font-size:12px;letter-spacing:.19em;color:#bfd2e3;font-weight:500}
+#progress,#points,#timeleft{font-size:clamp(22px,2.15vw,36px);font-weight:500;letter-spacing:.035em}
+#progress small{font-size:14px;color:#b1c9d9}
+#progress,#points{margin:4px 0 7px}
+#timeleft{font-family:ui-monospace,monospace;font-size:clamp(22px,2vw,30px)}
+#status{font-size:12px;letter-spacing:.2em;color:var(--blue);margin-top:6px}
+#formation{font-size:12px;letter-spacing:.12em;color:#a5eaff;margin-top:10px}#formation.escaping{color:var(--gold)}
+#power{bottom:5.5vh;right:3.7vw;text-align:right}
+.meter{height:3px;background:#98bdda48;width:clamp(98px,12vw,190px);overflow:hidden}
+.meter i{display:block;background:var(--blue);height:100%;width:0}#charge{margin-top:10px}
+#tip{bottom:12%;width:100%;text-align:center;line-height:1.85;letter-spacing:.07em;font-size:14px}
+#tip span{display:inline-block;border:1px solid #aecae83b;border-radius:5px;background:#081423c9;padding:11px 20px}#tip b{font-weight:500;color:var(--blue)}
+#helpbar{display:flex;flex-wrap:wrap;align-items:center;gap:clamp(8px,1.25vw,18px);max-width:73vw;bottom:5.5vh;left:3.7vw;color:#d6e5ef;font-size:12px;letter-spacing:.07em}
+#helpbar kbd{margin-right:6px;display:inline-block;background:#030a1666;padding:2px 5px}#recap{width:100%;text-align:center;top:17%;color:var(--gold);font-size:18px;letter-spacing:.12em}
+#menuBox{max-width:460px;width:100%;text-align:center;display:grid;gap:20px}
+#menuBox h1{margin:0;font-size:34px;letter-spacing:.18em;font-weight:500}
+#report{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:19px 0;border-block:1px solid #c7e9ff33}
+#report strong{display:block;margin-top:6px;font-size:24px;font-weight:500}
+#headline{color:var(--blue)}#instructions{font-size:14px;text-align:left;display:grid;gap:11px;line-height:1.6;color:#d3e2ef}#instructions b{display:inline-block;min-width:112px;color:white;font-weight:500}
+#options{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+#modal button{padding:12px 18px;border:1px solid #bad9e957;border-radius:4px;letter-spacing:.09em}#modal button:hover{background:#7bcbff31}
+#modal #resume{background:#c3edff;color:#03101e;border:1px solid #c3edff}#modal #resume:hover{background:white}
+#menuFoot{display:flex;gap:22px;justify-content:center}#menuFoot button{border:0;font-size:13px;padding:6px;color:#cee2f5}
+#boostKey.on,#boostKey.on kbd{color:#9cfcff;border-color:#73efff;text-shadow:0 0 9px #57ecff}
+#boostReadout{position:absolute;left:50%;bottom:16%;transform:translateX(-50%);display:flex;align-items:center;gap:10px;letter-spacing:.2em;font-size:13px;font-weight:500;white-space:nowrap;color:#bdfaff;background:linear-gradient(90deg,transparent,#001b32be 30% 70%,transparent);padding:4px 24px;text-shadow:0 0 12px #00aaff}
+#boostReadout[hidden]{display:none}
+#boostReadout strong{font:italic 650 23px -apple-system,sans-serif;letter-spacing:.02em;color:white}
+#boostReadout i{width:38px;height:12px;background:repeating-linear-gradient(90deg,#79f2ff 0 4px,transparent 4px 8px);transform:skewX(-26deg);mask-image:linear-gradient(90deg,transparent,#000)}
+#boostReadout i:last-child{transform:scaleX(-1) skewX(-26deg)}
+#tip:not(:empty) ~ #boostReadout{bottom:25%}
+#pauseButton{pointer-events:auto;cursor:pointer;position:absolute;right:3.7vw;top:calc(4vh + 64px);padding:6px 0 10px 15px;font-size:12px;color:#d0e0ea;letter-spacing:.07em;text-shadow:0 1px 3px #000}
+@media(max-width:800px){#helpbar{gap:8px;font-size:11px;max-width:68%}#helpbar span:nth-child(3),#helpbar span:nth-child(6){display:none}#tip{font-size:12px;bottom:17%}.cap{font-size:11px}#menuBox{gap:14px}#menuBox h1{font-size:28px}#instructions{font-size:12px}#modal button{padding:10px}#menuFoot{gap:8px}#power{bottom:6vh}header{gap:10px}header span{padding-left:10px}}
+</style>
+<canvas id="sight"></canvas>
+<div id="hud">
+<div id="objective"><div class="cap" id="objectiveText">贯穿目标</div><div id="progress"></div><div class="meter"><i id="bar"></i></div><div id="formation"></div></div>
+<div id="clock"><div id="timeleft">01:00</div><div id="status"></div><div id="comboMeter" style="width:98px;height:2px;margin:7px auto 0;background:#bedaff44;visibility:hidden"><div id="comboFill" style="height:100%;background:var(--blue)"></div></div></div>
+<div id="scorebox"><div class="cap">得分</div><div id="points">0</div></div>
+<button id="pauseButton">Ⅱ　暂停</button>
+<div id="retreatBanner" role="alert" hidden><i aria-hidden="true"></i>防卫舰队开始逃离<i aria-hidden="true"></i></div>
+<div id="recap"></div><div id="tip"></div>
+<div id="boostReadout" role="status" hidden><i></i><strong>10×</strong> 加速中<i></i></div>
+<div id="helpbar"><span><kbd>左键</kbd>按住连穿</span><span><kbd>右键</kbd>慢瞄 / 拖动</span><span><kbd>WASD</kbd>飞行</span><span id="boostKey"><kbd>空格</kbd>按住 10× 加速</span><span><kbd>C</kbd>转回舰队</span><span><kbd>Esc</kbd>菜单</span></div>
+<div id="power"><div class="cap">时间减速</div><div class="meter" id="charge"><i id="energy"></i></div></div>
+</div>
+<div id="modal"><section id="menuBox">
+<div class="cap" id="headline"></div><h1 id="title"></h1>
+<div id="report"></div>
+<div id="instructions">
+<div><b>左键</b>指向战舰，单击贯穿，长按沿航线连穿</div>
+<div><b>右键</b>按住减速瞄准，拖动环视，左键发起冲刺</div>
+<div><b>W A S D　Q E</b>前后左右飞行，Q 下降，E 上升</div>
+<div><b>按住空格</b>10 倍速飞行，可搭配方向键或连穿</div>
+<div><b>C　/　R</b>转回舰队　/　重开本局</div>
+<div style="color:var(--gold)">金色标记舰得分翻倍。2.6 秒内再次命中可延续连击。<br>水滴会折射激光。计时挑战开始 10 秒后，舰队边反击边撤离。</div>
+</div>
+<div id="options"><button id="resume">继续</button><button id="changeMode">自由飞行</button><button id="newRound">重开本局</button></div>
+<div id="menuFoot"><button id="menuAudioOptions" aria-haspopup="dialog" aria-controls="mixPanel">音量设置</button><button id="mAudio">关闭声音</button><button id="mFull">全屏</button><button id="intro">返回序章</button></div>
+</section></div>
+
+<style>
+#credit{position:fixed;bottom:calc(10vh - 31px);left:50%;transform:translateX(-50%);font-size:12px;color:#d3e3f6;letter-spacing:.12em;white-space:nowrap;text-shadow:0 1px 5px #01040d;pointer-events:none}
+body.run #credit{display:none}
+#musicNotice{position:fixed;z-index:6;top:15%;left:50%;transform:translateX(-50%);background:#0c2238e0;padding:8px 16px;border-radius:5px}
+</style>
+<style>
+#start{bottom:14vh;letter-spacing:.16em}
+#credit{bottom:calc(14vh - 29px)}
+#direct,#movieControls{position:fixed;right:4vw;bottom:5.5vh;font-size:13px;letter-spacing:.12em;color:#deeaf6;text-shadow:0 1px 6px #000}
+#direct,#movieControls button{padding:10px 13px;border:1px solid #a6c5df40;border-radius:4px;background:#03132580}
+#direct:hover,#movieControls button:hover{background:#233748}
+body.run #direct,#movie{display:none}
+body.run.cinema{cursor:auto}
+body.run.cinema #tools{visibility:visible;z-index:4;top:1vh}
+body:not(.run) header,body:not(.run) #tools{top:3.5vh;transform:translateY(-50%)}body:not(.run) #direct{bottom:3.5vh;transform:translateY(50%);padding:clamp(3px,1vh,10px) 13px}body:not(.run) #movieControls{display:none}body:not(.run) header,body:not(.run) #tools,body:not(.run) #start,body:not(.run) #direct{z-index:1}body:not(.run) #location,body:not(.run) #dialogue{display:none}body:not(.run) #movie,body.cinema #movie{display:block;pointer-events:none;position:fixed;inset:0;background:linear-gradient(#01050a 0 7%,transparent 7.1% 92.9%,#01050a 93% 100%),linear-gradient(transparent 60%,#00040ac4)}
+#location{position:absolute;left:6vw;top:14%;color:#e4f6ff;text-shadow:0 1px 6px black;font-size:clamp(16px,2vw,29px);letter-spacing:.27em;border-left:2px solid #89e7ff;padding:1px 0 2px 16px}
+#location small{display:block;font:500 10px monospace;letter-spacing:.2em;color:#a7e1ff;margin-bottom:6px}
+#movieControls{display:flex;gap:12px;align-items:center;bottom:0;height:7vh;pointer-events:auto}
+#movieControls button{padding:4px 9px;letter-spacing:.11em;border-color:transparent;background:transparent;font-size:clamp(11px,1.7vh,15px)}
+#dialogue{position:absolute;left:5%;right:5%;bottom:12%;text-align:center;font-size:clamp(17px,min(3.15vh,3.9vw),40px);font-weight:560;line-height:1.45;letter-spacing:.09em;text-shadow:0 2px 4px #000,0 0 13px #000,0 1px 2px #000}
+#dialogue.shout{font-size:clamp(25px,4.4vh,54px);font-weight:700}
+#flare{z-index:3}
+@media(max-width:670px){#direct{font-size:12px;bottom:2vh;right:2vw}#location{font-size:14px}#location small{font-size:9px}}
+</style>
+<button id="direct">直接出舱　›</button>
+<div id="movie"><div id="location"><small>DAWN　/　07</small>晨星号 · 磁约束舱</div><div id="dialogue" aria-live="off"></div>
+<div id="movieControls"><button id="filmHold">暂停</button><button id="skipFilm">跳过片头　››</button></div></div>
+
+<style>
+#finaleUI,#endBlack{display:none}
+body.run.epilogue{cursor:auto}
+body.run.epilogue #tools{visibility:visible;z-index:5;top:3.5vh;transform:translateY(-50%)}
+body.epilogue #finaleUI{position:fixed;display:flex;pointer-events:none;align-items:flex-end;justify-content:flex-end;inset:0;padding-right:4vw;background:linear-gradient(#01040a 7%,transparent 7.1%,transparent 92.9%,#01040a 93%);gap:20px}
+body.epilogue #finaleUI button{height:7vh;font-size:clamp(11px,1.65vh,16px);letter-spacing:.11em;color:#d9ebf3;pointer-events:auto}
+body.epilogue #finaleUI button:hover{color:white;text-shadow:0 0 9px #65eaff}
+body.epilogue #endBlack{display:block;position:fixed;inset:0;background:#000;pointer-events:none}
+body.results #instructions{display:none}
+body.results #menuBox{border-block:1px solid #70f4e446;padding-block:32px;max-width:540px}
+body.results #report strong{font-size:32px;color:#b1ffef;font-variant-numeric:tabular-nums}
+body.results #headline{color:#93eedc}
+</style>
+<div id="endBlack"></div>
+<div id="finaleUI"><button id="holdEnd">暂停</button><button id="skipEnd">跳过尾声　››</button></div>
+
+<style>
+#tools #audioOptions{display:flex;width:auto;align-items:center;gap:7px;padding:0 8px;border-radius:4px;letter-spacing:.12em;font-size:13px}
+#menuFoot{flex-wrap:wrap;row-gap:4px}
+#menuFoot #menuAudioOptions{color:#a5edff}
+#mixPanel{--aqua:#a0eeff;color:#e9f6ff;background:linear-gradient(126deg,#102338f7,#07121ff7 74%);
+ border:1px solid #95cee942;border-radius:7px;box-shadow:0 20px 72px #010914a6,inset 0 1px #ceffff12;
+ width:min(390px,94vw);max-width:94vw;max-height:92dvh;padding:0;cursor:auto;backdrop-filter:blur(18px)}
+#mixPanel::backdrop{background:#01091770}
+body:not(.menu) #mixPanel{margin:0;inset:8vh 3.6vw auto auto;max-height:89dvh}
+body:not(.menu) #mixPanel::backdrop{background:#02091924}
+#credit,#songName{overflow:hidden;text-overflow:ellipsis;max-width:64vw;white-space:nowrap}
+.song{margin:8px 0;border-top:1px solid #b6eafa26;padding-top:12px;color:#aae7ff}
+.song p{font-size:12px;color:#9cb5c9;margin:8px 0 0}
+#mixPanel .song button{border:1px solid #7bc5dc66;margin:9px 8px 0 0}
+#mixPanel section{padding:18px 22px 14px}
+.mixTitle,.mixFoot{display:flex;align-items:center;gap:10px}
+#mixTitle{margin:0 auto 0 0;font-size:17px;font-weight:500;letter-spacing:.13em}
+.mixTitle svg{color:var(--aqua)}
+.mixTitle{padding-bottom:13px;border-bottom:1px solid #b6eafa26;margin-bottom:12px}
+#mixPanel button{color:#c3daed;padding:6px 8px;border-radius:4px;font-size:13px;letter-spacing:.06em}
+#mixPanel button:hover{background:#a1eaff14;color:white}
+#mixPanel #mixClose{display:grid;place-items:center;margin-right:-6px}
+.mixRow{display:grid;grid-template-columns:6em minmax(0,1fr) 3.2em;align-items:center;column-gap:12px;min-height:41px;font-size:14px;letter-spacing:.06em}
+.mixRow output{text-align:right;color:var(--aqua);letter-spacing:0;font:14px ui-monospace,monospace}
+.mixRow input{appearance:none;cursor:pointer;width:100%;height:30px;margin:0;background:linear-gradient(to right,#89e4f8 var(--fill),#334b60 var(--fill)) center/100% 4px no-repeat}
+.mixRow input::-webkit-slider-thumb{appearance:none;width:13px;height:13px;background:#d7f9ff;border:1px solid #76deff;border-radius:50%;box-shadow:0 0 9px #56dfff80}
+.mixRow input::-moz-range-thumb{width:12px;height:12px;background:#d7f9ff;border:1px solid #76deff;border-radius:50%}
+#mixPanel :focus-visible{outline:1px solid var(--aqua);outline-offset:3px;border-radius:3px}
+#resultHint{margin:0 0 10px;color:#9cb5c9;font-size:12px;line-height:1.65}
+.mixFoot{border-top:1px solid #b6eafa26;margin:12px -6px 0;padding-top:10px;justify-content:space-between}
+#mixPanel #mixMute[aria-pressed=true]{color:#ffce94}
+@media(max-width:510px){#audioOptions span{display:none}#tools{gap:3px}#mixPanel section{padding-inline:16px}.mixRow{font-size:13px;column-gap:8px}#menuFoot{gap:3px}#menuFoot button{padding:6px 4px;font-size:12px}}
+</style>
+<dialog id="mixPanel" aria-labelledby="mixTitle">
+<section>
+<div class="mixTitle">
+<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10v4m4.5-9v14M12 2v20m4.5-15v10M21 9v6"/></svg>
+<h2 id="mixTitle">音量设置</h2>
+<button id="mixClose" aria-label="关闭音量设置"><svg width="17" height="17" viewBox="0 0 20 20"><path d="M4 4l12 12M16 4L4 16"/></svg></button>
+</div>
+<div class="mixRow"><label for="mix-music">背景音乐</label><input type="range" min="0" max="100" step="1" id="mix-music"><output for="mix-music" id="value-music"></output></div>
+<div class="mixRow"><label for="mix-results">结算保留</label><input type="range" min="0" max="100" step="1" id="mix-results" aria-describedby="resultHint"><output for="mix-results" id="value-results"></output></div>
+<p id="resultHint"></p>
+<div class="mixRow"><label for="mix-effects">游戏音效</label><input type="range" min="0" max="100" step="1" id="mix-effects"><output for="mix-effects" id="value-effects"></output></div>
+<div class="mixRow"><label for="mix-story">过场音效</label><input type="range" min="0" max="100" step="1" id="mix-story"><output for="mix-story" id="value-story"></output></div>
+<div class="song">
+<div id="songName" aria-live="polite">轨道回声 · 原创配乐</div>
+<input id="musicFile" type="file" accept="audio/*" hidden>
+<button id="chooseSong">选择本地音乐</button><button id="restoreSong" hidden>用回默认</button>
+<p>音乐只在当前页面播放，刷新后恢复默认。</p>
+</div>
+<div class="mixFoot"><button id="mixMute" aria-pressed="false">全部静音</button><button id="mixReset">恢复默认</button></div>
+</section></dialog>
+<div id="credit">♫　轨道回声　·　ORBITAL ECHO</div>
+<button id="musicNotice" hidden>点击恢复配乐</button>
