@@ -1,6 +1,8 @@
 # Droplet — Doomsday Battle
 
-[立即游玩](https://haoruikun.github.io/Droplet/) · [English](README_EN.md) · [更新记录](CHANGELOG.md) · [MIT](LICENSE)
+[立即游玩](https://haoruikun.github.io/Droplet/) · [English](README_EN.md) · [更新记录](CHANGELOG.md) · [代码许可](LICENSE) · [素材说明](ASSETS.md)
+
+> 本项目使用的《我的三体》相关素材和歌曲《夜航星》**均未获得权利人的正式授权**。这些素材不属于项目的开源部分，不适用 MIT 许可，相关权利归各自权利人所有。
 
 ![螳螂号检测舱中的水滴与丁仪](guide/cover.jpg)
 
@@ -39,6 +41,8 @@ python3 -m http.server 8000 --bind 127.0.0.1 --directory docs
 
 修改源码后重新运行构建命令，将生成的 `docs/index.html` 一起提交并推送到 `main`。GitHub Pages 会自动发布。部署自己的副本时，在 Settings → Pages 中选择 Deploy from a branch，指定 `main` 和 `/docs`。浏览器测试、音频生成方法和目录说明见[开发指南](guide/DEVELOPMENT.md)。
 
-## 许可
+## 许可范围
 
-这是一个独立制作的非官方项目。自有代码及本仓库生成的音频采用 [MIT 许可](LICENSE)。《夜航星》、片头和片尾的《我的三体》原声、对白及原作内容不适用此许可。Three.js 保留[原始许可](vendor/LICENSE.txt)。使用自己的音乐时，音轨权利仍属于相应权利人。详见[素材说明](ASSETS.md)。
+本项目为非官方同人作品。项目自有代码和自行合成的音效、音乐采用 [MIT 许可](LICENSE)。Three.js 保留其[原始许可](vendor/LICENSE.txt)。
+
+《我的三体》的片头、片尾原声和对白，以及《夜航星》的词曲与录音，均不在上述开源范围内。即使这些素材已打包进网页版或离线 HTML，本项目也未获正式授权，无法向使用者授予复制、改编或再分发这些素材的权利。具体文件见[素材说明](ASSETS.md)。

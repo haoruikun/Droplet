@@ -2,6 +2,8 @@
 
 ## v0.1.1
 
+> **Licensing correction** — We have not obtained formal permission from the rights holders to use material from *My Three-Body* (《我的三体》) or the song *Night Voyager* (《夜航星》). These materials are excluded from the open-source portion of this project and its MIT license. All rights remain with their respective holders. See [asset notices](ASSETS.md).
+
 - Restored the original inspection aboard Mantis, the first-frame title screen and all 13 dialogue cues through the hull breach.
 - Restored the commander's original appearance and the human fleet report, salute and escape sequence.
 - Restored both original cinematic audio clips. Reinstated *Night Voyager* (夜航星) at the original 3.81 s cue. Local music selection remains available.

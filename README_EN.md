@@ -1,6 +1,8 @@
 # Droplet — Doomsday Battle
 
-[Play in your browser](https://haoruikun.github.io/Droplet/) · [简体中文](README.md) · [Developer guide](guide/DEVELOPMENT.md) · [MIT](LICENSE)
+[Play in your browser](https://haoruikun.github.io/Droplet/) · [简体中文](README.md) · [Developer guide](guide/DEVELOPMENT.md) · [Code license](LICENSE) · [Asset notes](ASSETS.md)
+
+> We have not obtained formal permission from the rights holders to use material from *My Three-Body* (《我的三体》) or the song *Night Voyager* (《夜航星》). These materials are excluded from the open-source portion of this project and its MIT license. All rights remain with their respective holders.
 
 ![The inspection aboard Mantis](guide/cover.jpg)
 
@@ -26,4 +28,6 @@ For untimed practice, pause and choose **自由飞行**. The default theme, *Nig
 
 Run `python3 scripts/build.py` with Python 3.9+ and open `docs/index.html`. All assets are bundled. Rebuild after edits and commit the updated `docs/index.html` alongside the source. GitHub Pages automatically publishes `/docs` on pushes to `main`.
 
-This is an unofficial fan project. The [MIT License](LICENSE) covers the original code and synthesized sounds. The theme song, both cinematic recordings, dialogue and underlying works are excluded. See [asset credits](ASSETS.md).
+## License scope
+
+This is an unofficial fan project. The [MIT License](LICENSE) covers our original code and synthesized audio. Three.js retains its [own license](vendor/LICENSE.txt). The project grants no rights to copy, adapt or redistribute the third-party material in the repository, browser game or offline HTML. See the [list of affected files](ASSETS.md).
